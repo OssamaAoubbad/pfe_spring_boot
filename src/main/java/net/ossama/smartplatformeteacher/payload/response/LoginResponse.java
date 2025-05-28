@@ -1,7 +1,7 @@
 package net.ossama.smartplatformeteacher.payload.response;
 
 import lombok.*;
-import net.ossama.smartplatformeteacher.Model.User;
+import net.ossama.smartplatformeteacher.Model.User.User;
 @Getter
 @Setter
 @NoArgsConstructor

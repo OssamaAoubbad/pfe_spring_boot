@@ -88,7 +88,7 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/auth/**", "/api/publications/**","/api/cv/**")
+                        .ignoringRequestMatchers("/api/auth/**", "/api/publications/**","/api/cv/**","/api/websites/**","/api/courses/**","/api/course-resources/**","/api/users/**","/uploads/**")
 
                 ) // Ignore CSRF pour les routes d'authentification
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
@@ -97,6 +97,18 @@ public class WebSecurityConfig {
                         auth.requestMatchers("/api/auth/**").permitAll() // Autoriser les endpoints d'authentification
                                 .requestMatchers("/error").permitAll()
                                 .requestMatchers("/api/publications/**").permitAll()
+                                .requestMatchers("/api/websites/**").permitAll()
+                                .requestMatchers("/api/courses/**").permitAll()
+                                .requestMatchers("/api/course-resources/**").permitAll()
+                                .requestMatchers("/api/users/**").permitAll()
+                                .requestMatchers("/uploads/**").permitAll()
+
+
+
+
+
+
+
 // Autoriser les erreurs
                                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**", "/webjars/**").permitAll() // Autoriser Swagger
                                 .anyRequest().authenticated() // Toutes les autres requêtes nécessitent une authentification

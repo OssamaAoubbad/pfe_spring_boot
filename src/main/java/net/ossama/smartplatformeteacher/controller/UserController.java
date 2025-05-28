@@ -1,14 +1,23 @@
 package net.ossama.smartplatformeteacher.controller;
 
-import net.ossama.smartplatformeteacher.Model.User;
+import net.ossama.smartplatformeteacher.Model.User.User;
 import net.ossama.smartplatformeteacher.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
+    /*
     @Autowired
     private UserService userService;
 
@@ -30,6 +39,39 @@ public class UserController {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
+    @PostMapping("/{id}/upload-profile-picture")
+    public ResponseEntity<?> uploadProfilePicture(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) throws IOException {
 
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("Image vide !");
+        }
+
+        String originalFilename = file.getOriginalFilename().replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
+        String filename = UUID.randomUUID() + "_" + originalFilename;
+
+        Path uploadPath = Paths.get("uploads");
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
+        }
+
+        Path filePath = uploadPath.resolve(filename);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        User user = userService.getUserById(id);
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        String fileUrl = "/uploads/" + filename;
+        user.setProfilePictureUrl(fileUrl);
+        userService.updateUser(user);
+
+        return ResponseEntity.ok(fileUrl); // Renvoie l'URL de l'image
+    }
+
+
+*/
 
 }

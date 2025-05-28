@@ -1,7 +1,6 @@
 package net.ossama.smartplatformeteacher.service;
 
 
-import net.ossama.smartplatformeteacher.Model.User;
 import net.ossama.smartplatformeteacher.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;

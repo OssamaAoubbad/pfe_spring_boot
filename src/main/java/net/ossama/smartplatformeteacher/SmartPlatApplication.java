@@ -1,17 +1,17 @@
 package net.ossama.smartplatformeteacher;
-import java.security.Key;
-import io.jsonwebtoken.security.Keys;
-import net.ossama.smartplatformeteacher.Model.Role;
-import net.ossama.smartplatformeteacher.Model.User;
+import net.ossama.smartplatformeteacher.Model.User.Role;
+import net.ossama.smartplatformeteacher.Model.User.User;
 import net.ossama.smartplatformeteacher.repository.RoleRepository;
 import net.ossama.smartplatformeteacher.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.client.RestTemplate;
 
-import java.security.Key;
 import java.util.Collections;
 
 @SpringBootApplication
@@ -23,7 +23,10 @@ public class SmartPlatApplication implements CommandLineRunner {
     @Autowired
     private RoleRepository roleRepository;
 
-
+    @Bean
+    public RestTemplate restTemplate(RestTemplateBuilder builder) {
+        return builder.build();
+    }
     public static void main(String[] args) {
         SpringApplication.run(SmartPlatApplication.class, args);
     }
@@ -40,7 +43,7 @@ public class SmartPlatApplication implements CommandLineRunner {
 */
         roleRepository.findByName("USER").orElseGet(() -> {
                     Role userRole = new Role();
-                    userRole.setName("ADMIN");
+                    userRole.setName("USER");
                     userRole.setDescription("Utilisateur normal");
                     return roleRepository.save(userRole);
 
@@ -61,10 +64,10 @@ public class SmartPlatApplication implements CommandLineRunner {
             user.setBio("Docteur en informatique, spécialiste en IA et systèmes intelligents.");
             user.setProfilePictureUrl("https://example.com/images/ossama.jpg");
 
-            user.setWebsiteTheme("dark");
+         /*   user.setWebsiteTheme("dark");
             user.setCustomCss("body { font-family: 'Roboto', sans-serif; }");
             user.setSiteTitle("Ossama Aoubbad - Enseignant Chercheur");
-            user.setSiteDescription("Bienvenue sur mon site académique personnel.");
+            user.setSiteDescription("Bienvenue sur mon site académique personnel.");*/
 
             // Attribuer un rôle existant (ici USER)
             Role role = roleRepository.findByName("USER")

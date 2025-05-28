@@ -1,331 +1,463 @@
 package net.ossama.smartplatformeteacher.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
-import com.itextpdf.layout.Document;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.properties.TextAlignment;
-import net.ossama.smartplatformeteacher.Model.Cv;
-import net.ossama.smartplatformeteacher.Model.Education;
-import net.ossama.smartplatformeteacher.Model.Experience;
-import net.ossama.smartplatformeteacher.Model.User;
-import net.ossama.smartplatformeteacher.repository.CVRepository;
-import net.ossama.smartplatformeteacher.repository.UserRepository;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFParagraph;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
-import com.itextpdf.layout.element.LineSeparator;
-import com.itextpdf.layout.element.Text;
+import net.ossama.smartplatformeteacher.DTO.CV.CvDTO;
+import net.ossama.smartplatformeteacher.DTO.CV.EducationDTO;
+import net.ossama.smartplatformeteacher.DTO.CV.ExperienceDTO;
+import net.ossama.smartplatformeteacher.DTO.CV.SkillDTO;
+import net.ossama.smartplatformeteacher.DTO.CV.LanguageDTO;
 
-import com.itextpdf.layout.element.*;
-// Ajoutez ces imports en haut de votre fichier
-import com.itextpdf.layout.layout.*;  // Pour les alignements
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * Service pour la gestion des CV des enseignants-chercheurs
+ */
+public interface CVService {
 
+    // ==================== CV CRUD ====================
 
-@Service
-public class CVService {
+    /**
+     * Récupère le CV d'un utilisateur
+     * @param userId ID de l'utilisateur
+     * @return DTO du CV
+     */
+    CvDTO getCvByUserId(Long userId);
 
-    @Autowired
-    private CVRepository cvRepository;
+    /**
+     * Récupère un CV par son ID
+     * @param cvId ID du CV
+     * @return DTO du CV
+     */
+    CvDTO getCvById(Long cvId);
 
-    @Autowired
-    private UserRepository userRepository;
+    /**
+     * Enregistre ou met à jour un CV
+     * @param cvDTO DTO contenant les données du CV
+     * @param userId ID de l'utilisateur propriétaire du CV
+     * @return DTO du CV mis à jour
+     */
+    CvDTO saveOrUpdateCv(CvDTO cvDTO, Long userId);
 
-    @Autowired
-    private LlmService llmService;
-    /*
-    @Autowired
-    private ResearchGateConnector researchGateConnector;
+    /**
+     * Met à jour un CV existant
+     * @param cvId ID du CV
+     * @param cvDTO DTO contenant les nouvelles données
+     * @return DTO du CV mis à jour
+     */
+    CvDTO updateCv(Long cvId, CvDTO cvDTO);
 
-    @Autowired
-    private HALConnector halConnector;
+    /**
+     * Supprime un CV
+     * @param cvId ID du CV à supprimer
+     */
+    void deleteCv(Long cvId);
 
-    @Autowired
-    private ORCIDConnector orcidConnector;
-*/
+    /**
+     * Vérifie si un CV appartient à un utilisateur
+     * @param cvId ID du CV
+     * @param userId ID de l'utilisateur
+     * @return true si le CV appartient à l'utilisateur
+     */
+    boolean isCvOwnedByUser(Long cvId, Long userId);
 
-    public Cv getCVByUserId(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    // ==================== EDUCATION SECTION ====================
 
-        return cvRepository.findByUser(user)
-                .orElseThrow(() -> new ResourceNotFoundException("CV not found for this user"));
-    }
+    /**
+     * Ajoute une formation au CV
+     * @param cvId ID du CV
+     * @param educationDTO DTO de la formation
+     * @return DTO de la formation créée
+     */
+    EducationDTO addEducation(Long cvId, EducationDTO educationDTO);
 
-    public Cv createCV(Cv cv, String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    /**
+     * Met à jour une formation
+     * @param educationId ID de la formation
+     * @param educationDTO DTO avec les nouvelles données
+     * @return DTO de la formation mise à jour
+     */
+    EducationDTO updateEducation(Long educationId, EducationDTO educationDTO);
 
-        //cv.setUser(user);
-        return cvRepository.save(cv);
-    }
+    /**
+     * Supprime une formation
+     * @param educationId ID de la formation à supprimer
+     */
+    void deleteEducation(Long educationId);
 
-    public Cv updateCV(Long id, Cv updatedCV) {
-        Cv existingCV = cvRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("CV not found"));
+    /**
+     * Récupère toutes les formations d'un CV
+     * @param cvId ID du CV
+     * @return Liste des formations
+     */
+    List<EducationDTO> getEducationsByCvId(Long cvId);
 
-        // Update properties
-        existingCV.setTitle(updatedCV.getTitle());
-        existingCV.setSummary(updatedCV.getSummary());
-        // Update other properties as needed...
+    // ==================== EXPERIENCE SECTION ====================
 
-        return cvRepository.save(existingCV);
-    }
+    /**
+     * Ajoute une expérience au CV
+     * @param cvId ID du CV
+     * @param experienceDTO DTO de l'expérience
+     * @return DTO de l'expérience créée
+     */
+    ExperienceDTO addExperience(Long cvId, ExperienceDTO experienceDTO);
 
-    public String generateCVSummary(Long cvId) {
-        Cv cv = cvRepository.findById(cvId)
-                .orElseThrow(() -> new ResourceNotFoundException("CV not found"));
+    /**
+     * Met à jour une expérience
+     * @param experienceId ID de l'expérience
+     * @param experienceDTO DTO avec les nouvelles données
+     * @return DTO de l'expérience mise à jour
+     */
+    ExperienceDTO updateExperience(Long experienceId, ExperienceDTO experienceDTO);
 
-        // Create text representing key CV elements
-        StringBuilder cvText = new StringBuilder();
-        cvText.append("Education: ");
-        if (cv.getEducations() != null) {
-            cv.getEducations().forEach(edu ->
-                    cvText.append(edu.getDegree()).append(" at ").append(edu.getInstitution()).append("\n")
-            );
-        }
+    /**
+     * Supprime une expérience
+     * @param experienceId ID de l'expérience à supprimer
+     */
+    void deleteExperience(Long experienceId);
 
-        // Add information for experiences, publications, etc.
-        cvText.append("Experience: ");
-        if (cv.getExperiences() != null) {
-            cv.getExperiences().forEach(exp ->
-                    cvText.append(exp.getTitle()).append(" at ").append(exp.getOrganization()).append("\n")
-            );
-        }
+    /**
+     * Récupère toutes les expériences d'un CV
+     * @param cvId ID du CV
+     * @return Liste des expériences
+     */
+    List<ExperienceDTO> getExperiencesByCvId(Long cvId);
 
-        // Use LLM to generate a summary
-        String prompt = "Résumez ce CV académique de manière professionnelle et concise en mettant en valeur "
-                + "les compétences principales et les réalisations académiques : \n\n" + cvText;
+    // ==================== SKILL SECTION ====================
 
-        String summary = llmService.generateText(prompt);
+    /**
+     * Ajoute une compétence au CV
+     * @param cvId ID du CV
+     * @param skillDTO DTO de la compétence
+     * @return DTO de la compétence créée
+     */
+    SkillDTO addSkill(Long cvId, SkillDTO skillDTO);
 
-        // Update the CV summary
-        cv.setSummary(summary);
-        cvRepository.save(cv);
+    /**
+     * Met à jour une compétence
+     * @param skillId ID de la compétence
+     * @param skillDTO DTO avec les nouvelles données
+     * @return DTO de la compétence mise à jour
+     */
+    SkillDTO updateSkill(Long skillId, SkillDTO skillDTO);
 
-        return summary;
-    }
+    /**
+     * Supprime une compétence
+     * @param skillId ID de la compétence à supprimer
+     */
+    void deleteSkill(Long skillId);
 
-    public byte[] exportCV(Long cvId, String format) {
-        Cv cv = cvRepository.findById(cvId)
-                .orElseThrow(() -> new ResourceNotFoundException("CV not found"));
+    /**
+     * Récupère toutes les compétences d'un CV
+     * @param cvId ID du CV
+     * @return Liste des compétences
+     */
+    List<SkillDTO> getSkillsByCvId(Long cvId);
 
-        // Generate document based on requested format
-        switch (format.toLowerCase()) {
-            case "pdf":
-                return generatePDF(cv);
-            case "docx":
-                return generateDOCX(cv);
-            case "json":
-                return generateJSON(cv);
-            default:
-                throw new IllegalArgumentException("Unsupported format: " + format);
-        }
-    }
+    // ==================== LANGUAGE SECTION ====================
 
+    /**
+     * Ajoute une langue au CV
+     * @param cvId ID du CV
+     * @param languageDTO DTO de la langue
+     * @return DTO de la langue créée
+     */
+    LanguageDTO addLanguage(Long cvId, LanguageDTO languageDTO);
 
-    private byte[] generatePDF(Cv cv) {
-        try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-            PdfWriter writer = new PdfWriter(byteArrayOutputStream);
-            PdfDocument pdfDoc = new PdfDocument(writer);
-            Document document = new Document(pdfDoc);
+    /**
+     * Met à jour une langue
+     * @param languageId ID de la langue
+     * @param languageDTO DTO avec les nouvelles données
+     * @return DTO de la langue mise à jour
+     */
+    LanguageDTO updateLanguage(Long languageId, LanguageDTO languageDTO);
 
-            // Ajouter un titre avec style
-            Paragraph title = new Paragraph(cv.getTitle())
-                    .setFontSize(20)
-                    .setBold()
-                    .setTextAlignment(TextAlignment.CENTER);
-            document.add(title);
+    /**
+     * Supprime une langue
+     * @param languageId ID de la langue à supprimer
+     */
+    void deleteLanguage(Long languageId);
 
-            // Ajouter une ligne de séparation (version corrigée)
-            document.add(new LineSeparator(new SolidLine()));
+    /**
+     * Récupère toutes les langues d'un CV
+     * @param cvId ID du CV
+     * @return Liste des langues
+     */
+    List<LanguageDTO> getLanguagesByCvId(Long cvId);
 
-            // Section Summary
-            Paragraph summaryTitle = new Paragraph("Profil Professionnel")
-                    .setFontSize(16)
-                    .setBold()
-                    .setMarginTop(15);
-            document.add(summaryTitle);
+    // ==================== IMPORT/EXPORT ====================
 
-            Paragraph summaryContent = new Paragraph(cv.getSummary())
-                    .setFontSize(12)
-                    .setMarginBottom(15);
-            document.add(summaryContent);
+    /**
+     * Importe des données depuis une source externe
+     * @param userId ID de l'utilisateur
+     * @param source Source d'import (HAL, ORCID, ResearchGate)
+     * @param identifier Identifiant dans la source externe
+     * @return CV mis à jour avec les données importées
+     */
+    CvDTO importFromExternalSource(Long userId, String source, String identifier);
 
-            // Section Education
-            Paragraph educationTitle = new Paragraph("Formation")
-                    .setFontSize(16)
-                    .setBold();
-            document.add(educationTitle);
+    /**
+     * Importe les publications depuis HAL
+     * @param cvId ID du CV
+     * @param halId Identifiant HAL
+     * @return Nombre de publications importées
+     */
+    int importFromHAL(Long cvId, String halId);
 
-            if (cv.getEducations() != null) {
-                for (Education edu : cv.getEducations()) {
-                    Paragraph eduItem = new Paragraph()
-                            .add(new Text(edu.getDegree()).setBold())
-                            .add(" at ")
-                            .add(edu.getInstitution())
-                            .setMarginLeft(20)
-                            .setMarginBottom(5);
-                    document.add(eduItem);
+    /**
+     * Importe le profil depuis ORCID
+     * @param cvId ID du CV
+     * @param orcidId Identifiant ORCID
+     * @return CV mis à jour
+     */
+    CvDTO importFromORCID(Long cvId, String orcidId);
 
-                    if (edu.getStartDate() != null && edu.getEndDate() != null) {
-                        Paragraph dates = new Paragraph()
-                                .add(edu.getStartDate().toString())
-                                .add(" - ")
-                                .add(edu.getEndDate().toString())
-                                .setFontSize(10)
-                                .setItalic()
-                                .setMarginLeft(20);
-                        document.add(dates);
-                    }
-                }
-            }
+    /**
+     * Importe le profil depuis ResearchGate
+     * @param cvId ID du CV
+     * @param researchGateId Identifiant ResearchGate
+     * @return CV mis à jour
+     */
+    CvDTO importFromResearchGate(Long cvId, String researchGateId);
 
-            // Section Experience
-            Paragraph experienceTitle = new Paragraph("Expérience Professionnelle")
-                    .setFontSize(16)
-                    .setBold()
-                    .setMarginTop(10);
-            document.add(experienceTitle);
+    /**
+     * Exporte le CV vers différents formats
+     * @param cvId ID du CV
+     * @param format Format d'export (PDF, DOCX, HTML)
+     * @return Données du fichier exporté
+     */
+    byte[] exportCV(Long cvId, String format);
 
-            if (cv.getExperiences() != null) {
-                for (Experience exp : cv.getExperiences()) {
-                    Paragraph expItem = new Paragraph()
-                            .add(new Text(exp.getTitle()).setBold())
-                            .add(" at ")
-                            .add(exp.getOrganization())
-                            .setMarginLeft(20)
-                            .setMarginBottom(5);
-                    document.add(expItem);
+    /**
+     * Exporte le CV en PDF
+     * @param cvId ID du CV
+     * @return Données PDF
+     */
+    byte[] exportToPDF(Long cvId);
 
-                    if (exp.getDescription() != null && !exp.getDescription().isEmpty()) {
-                        Paragraph desc = new Paragraph(exp.getDescription())
-                                .setMarginLeft(20)
-                                .setFontSize(11);
-                        document.add(desc);
-                    }
-                }
-            }
+    /**
+     * Exporte le CV en DOCX
+     * @param cvId ID du CV
+     * @return Données DOCX
+     */
+    byte[] exportToDOCX(Long cvId);
 
-            document.close();
-            return byteArrayOutputStream.toByteArray();
-        } catch (IOException e) {
-            throw new RuntimeException("Error generating PDF", e);
-        }
-    }
-    private byte[] generateDOCX(Cv cv) {
-        try (XWPFDocument doc = new XWPFDocument();
-             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+    /**
+     * Exporte le CV en HTML
+     * @param cvId ID du CV
+     * @return Code HTML
+     */
+    String exportToHTML(Long cvId);
 
-            // Add CV title
-            XWPFParagraph titlePara = doc.createParagraph();
-            titlePara.createRun().setText("CV: " + cv.getTitle());
+    // ==================== IA FEATURES ====================
 
-            // Add summary
-            XWPFParagraph summaryPara = doc.createParagraph();
-            summaryPara.createRun().setText("Summary: " + cv.getSummary());
+    /**
+     * Génère un résumé de CV avec l'IA
+     * @param cvId ID du CV
+     * @return Résumé généré
+     */
+    String generateAISummary(Long cvId);
 
-            // Add Education section
-            XWPFParagraph eduTitlePara = doc.createParagraph();
-            eduTitlePara.createRun().setText("Education:");
-            if (cv.getEducations() != null) {
-                for (Education edu : cv.getEducations()) {
-                    XWPFParagraph eduPara = doc.createParagraph();
-                    eduPara.createRun().setText("- " + edu.getDegree() + " at " + edu.getInstitution());
-                }
-            }
+    /**
+     * Améliore le contenu d'une section avec l'IA
+     * @param cvId ID du CV
+     * @param section Section à améliorer
+     * @param content Contenu original
+     * @return Contenu amélioré
+     */
+    String enhanceContent(Long cvId, String section, String content);
 
-            // Add Experience section
-            XWPFParagraph expTitlePara = doc.createParagraph();
-            expTitlePara.createRun().setText("Experience:");
-            if (cv.getExperiences() != null) {
-                for (Experience exp : cv.getExperiences()) {
-                    XWPFParagraph expPara = doc.createParagraph();
-                    expPara.createRun().setText("- " + exp.getTitle() + " at " + exp.getOrganization());
-                }
-            }
+    /**
+     * Génère automatiquement la description d'une expérience
+     * @param experienceId ID de l'expérience
+     * @return Description générée
+     */
+    String generateExperienceDescription(Long experienceId);
 
-            doc.write(byteArrayOutputStream);
-            return byteArrayOutputStream.toByteArray();
-        } catch (IOException e) {
-            throw new RuntimeException("Error generating DOCX", e);
-        }
-    }
+    /**
+     * Génère automatiquement la description d'une formation
+     * @param educationId ID de la formation
+     * @return Description générée
+     */
+    String generateEducationDescription(Long educationId);
 
-    private byte[] generateJSON(Cv cv) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            return objectMapper.writeValueAsBytes(cv);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Error generating JSON", e);
-        }
-    }
-    /*
-    public Cv importFromExternalSource(String source, String identifier, String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    /**
+     * Obtient des suggestions d'amélioration pour le CV
+     * @param cvId ID du CV
+     * @return Liste de suggestions
+     */
+    List<String> getSuggestions(Long cvId);
 
-        Cv cv = cvRepository.findByUser(user)
-                .orElse(new Cv());
+    /**
+     * Génère des mots-clés pertinents pour le CV
+     * @param cvId ID du CV
+     * @return Liste de mots-clés
+     */
+    List<String> generateKeywords(Long cvId);
 
-        cv.setUser(user);
+    /**
+     * Calcule un score de complétude du CV
+     * @param cvId ID du CV
+     * @return Score entre 0 et 100
+     */
+    int calculateCompletenessScore(Long cvId);
 
-        // Importer depuis différentes sources
-        switch (source.toLowerCase()) {
-            case "researchgate":
-                return importFromResearchGate(cv, identifier);
-            case "hal":
-                return importFromHAL(cv, identifier);
-            case "orcid":
-                return importFromORCID(cv, identifier);
-            default:
-                throw new IllegalArgumentException("Source non prise en charge");
-        }
-    }
+    // ==================== TEMPLATES ====================
 
+    /**
+     * Récupère tous les templates disponibles
+     * @return Liste des templates
+     */
+    List<Map<String, Object>> getAvailableTemplates();
 
-    private Cv importFromResearchGate(Cv cv, String profileUrl) {
-        // Utiliser ResearchGateConnector pour récupérer les données
-        ResearchGateProfile profile = researchGateConnector.getProfile(profileUrl);
+    /**
+     * Applique un template au CV
+     * @param cvId ID du CV
+     * @param templateId ID du template
+     * @return CV mis à jour avec le template
+     */
+    CvDTO applyTemplate(Long cvId, Long templateId);
 
-        // Mettre à jour les données du CV
-        cv.setTitle(profile.getTitle());
-        cv.setSummary(profile.getSummary());
-        // Ajouter d'autres données...
+    /**
+     * Récupère les templates par domaine académique
+     * @param academicField Domaine académique
+     * @return Liste des templates adaptés
+     */
+    List<Map<String, Object>> getTemplatesByField(String academicField);
 
-        return cvRepository.save(cv);
-    }
+    // ==================== VALIDATION ====================
 
-    private Cv importFromHAL(Cv cv, String identifier) {
-        // Utiliser HALConnector pour récupérer les données
-        HALProfile profile = halConnector.getProfile(identifier);
+    /**
+     * Valide la complétude et la cohérence du CV
+     * @param cvId ID du CV
+     * @return Résultat de la validation avec erreurs et avertissements
+     */
+    Map<String, Object> validateCV(Long cvId);
 
-        // Mettre à jour les données du CV
-        cv.setTitle(profile.getTitle());
-        cv.setSummary(profile.getSummary());
-        // Ajouter d'autres données...
+    /**
+     * Vérifie la cohérence des dates du CV
+     * @param cvId ID du CV
+     * @return Liste des incohérences détectées
+     */
+    List<String> validateDates(Long cvId);
 
-        return cvRepository.save(cv);
-    }
+    /**
+     * Vérifie les informations manquantes
+     * @param cvId ID du CV
+     * @return Liste des champs manquants
+     */
+    List<String> findMissingInformation(Long cvId);
 
-    private Cv importFromORCID(Cv cv, String orcidId) {
-        // Utiliser ORCIDConnector pour récupérer les données
-        ORCIDProfile profile = orcidConnector.getProfile(orcidId);
+    /**
+     * Vérifie la cohérence des informations
+     * @param cvId ID du CV
+     * @return Liste des incohérences détectées
+     */
+    List<String> checkConsistency(Long cvId);
 
-        // Mettre à jour les données du CV
-        cv.setTitle(profile.getTitle());
-        cv.setSummary(profile.getSummary());
-        // Ajouter d'autres données...
+    // ==================== STATISTICS ====================
 
-        return cvRepository.save(cv);
-    }
-*/
+    /**
+     * Génère des statistiques sur le CV
+     * @param cvId ID du CV
+     * @return Statistiques (nombre de publications, années d'expérience, etc.)
+     */
+    Map<String, Object> generateStatistics(Long cvId);
+
+    /**
+     * Calcule les années d'expérience totales
+     * @param cvId ID du CV
+     * @return Nombre d'années d'expérience
+     */
+    int calculateTotalExperienceYears(Long cvId);
+
+    /**
+     * Compte le nombre de publications par type
+     * @param cvId ID du CV
+     * @return Map avec les types et nombres de publications
+     */
+    Map<String, Integer> countPublicationsByType(Long cvId);
+
+    // ==================== SEARCH & FILTER ====================
+
+    /**
+     * Recherche dans le contenu du CV
+     * @param cvId ID du CV
+     * @param keyword Mot-clé à rechercher
+     * @return Sections contenant le mot-clé
+     */
+    Map<String, List<String>> searchInCV(Long cvId, String keyword);
+
+    /**
+     * Filtre les expériences par période
+     * @param cvId ID du CV
+     * @param startYear Année de début
+     * @param endYear Année de fin
+     * @return Liste des expériences dans la période
+     */
+    List<ExperienceDTO> filterExperiencesByPeriod(Long cvId, int startYear, int endYear);
+
+    /**
+     * Filtre les formations par niveau
+     * @param cvId ID du CV
+     * @param level Niveau de formation (Licence, Master, Doctorat, etc.)
+     * @return Liste des formations du niveau spécifié
+     */
+    List<EducationDTO> filterEducationsByLevel(Long cvId, String level);
+
+    // ==================== COLLABORATION ====================
+
+    /**
+     * Partage le CV avec d'autres utilisateurs
+     * @param cvId ID du CV
+     * @param userIds IDs des utilisateurs avec qui partager
+     * @param permissions Permissions accordées (lecture, modification)
+     */
+    void shareCVWithUsers(Long cvId, List<Long> userIds, String permissions);
+
+    /**
+     * Révoque l'accès au CV pour des utilisateurs
+     * @param cvId ID du CV
+     * @param userIds IDs des utilisateurs dont révoquer l'accès
+     */
+    void revokeCVAccess(Long cvId, List<Long> userIds);
+
+    /**
+     * Récupère la liste des utilisateurs ayant accès au CV
+     * @param cvId ID du CV
+     * @return Liste des utilisateurs et leurs permissions
+     */
+    List<Map<String, Object>> getCVAccessList(Long cvId);
+
+    // ==================== BACKUP & HISTORY ====================
+
+    /**
+     * Crée une sauvegarde du CV
+     * @param cvId ID du CV
+     * @return ID de la sauvegarde créée
+     */
+    Long createCVBackup(Long cvId);
+
+    /**
+     * Restaure le CV depuis une sauvegarde
+     * @param cvId ID du CV
+     * @param backupId ID de la sauvegarde
+     * @return CV restauré
+     */
+    CvDTO restoreCVFromBackup(Long cvId, Long backupId);
+
+    /**
+     * Récupère l'historique des modifications du CV
+     * @param cvId ID du CV
+     * @return Liste des modifications avec dates et auteurs
+     */
+    List<Map<String, Object>> getCVHistory(Long cvId);
+
+    /**
+     * Compare deux versions du CV
+     * @param cvId ID du CV
+     * @param version1 Version 1
+     * @param version2 Version 2
+     * @return Différences entre les versions
+     */
+    Map<String, Object> compareCVVersions(Long cvId, String version1, String version2);
 }
